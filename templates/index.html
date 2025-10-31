@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Traffic Management Dashboard</title>
+  <style>
+    body {
+      background: linear-gradient(120deg, #0f2027, #203a43, #2c5364);
+      font-family: 'Poppins', sans-serif;
+      color: white;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1 {
+      margin: 20px;
+      font-size: 2rem;
+      color: #00ffff;
+      text-shadow: 0 0 15px #00ffff;
+    }
+
+    .junction-container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 25px;
+      padding: 30px;
+      justify-content: center;
+    }
+
+    .junction {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.6);
+      transition: 0.3s ease;
+    }
+
+    .junction.active {
+      background: rgba(0, 255, 128, 0.2);
+      box-shadow: 0 0 25px rgba(0, 255, 128, 0.6);
+      transform: scale(1.05);
+    }
+
+    .road-name {
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: #00e6e6;
+      text-transform: uppercase;
+    }
+
+    .signal {
+      font-size: 1.3rem;
+      margin: 10px 0;
+    }
+
+    .green { color: #00ff88; }
+    .red { color: #ff3333; }
+    .yellow { color: #ffcc00; }
+
+    .timer {
+      font-size: 1.6rem;
+      color: #00ffff;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+
+    .vehicle-data {
+      text-align: left;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+      padding: 10px 15px;
+      margin-top: 10px;
+    }
+
+    .vehicle-data h3 {
+      text-align: center;
+      margin-bottom: 8px;
+      color: #00ffff;
+      font-size: 1.1rem;
+    }
+
+    .vehicle-data p {
+      font-size: 1rem;
+      margin: 5px 0;
+    }
+
+    footer {
+      margin-top: 20px;
+      color: #bbb;
+      font-size: 0.9rem;
+      padding-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🚦 Smart Traffic Management Dashboard 🚗</h1>
+
+  <div class="junction-container">
+    <div class="junction" id="j1">
+      <div class="road-name">North Junction</div>
+      <div class="signal" id="signal1">Signal: <span class="red">RED</span></div>
+      <div class="timer" id="timer1">00</div>
+      <div class="vehicle-data" id="vehicles1"></div>
+    </div>
+
+    <div class="junction" id="j2">
+      <div class="road-name">East Junction</div>
+      <div class="signal" id="signal2">Signal: <span class="red">RED</span></div>
+      <div class="timer" id="timer2">00</div>
+      <div class="vehicle-data" id="vehicles2"></div>
+    </div>
+
+    <div class="junction" id="j3">
+      <div class="road-name">South Junction</div>
+      <div class="signal" id="signal3">Signal: <span class="red">RED</span></div>
+      <div class="timer" id="timer3">00</div>
+      <div class="vehicle-data" id="vehicles3"></div>
+    </div>
+
+    <div class="junction" id="j4">
+      <div class="road-name">West Junction</div>
+      <div class="signal" id="signal4">Signal: <span class="red">RED</span></div>
+      <div class="timer" id="timer4">00</div>
+      <div class="vehicle-data" id="vehicles4"></div>
+    </div>
+  </div>
+
+  <footer>© 2025 Smart Traffic AI | Developed by CSE AIML Student</footer>
+
+  <script>
+    const timers = [15, 12, 18, 10];
+    let current = 0;
+
+    function generateVehicleData(roadId) {
+      const vehicleData = document.getElementById(`vehicles${roadId}`);
+      vehicleData.innerHTML = "";
+
+      // Random counts for each type of vehicle
+      const numCars = Math.floor(Math.random() * 10) + 5;
+      const numBikes = Math.floor(Math.random() * 8) + 2;
+      const numBuses = Math.floor(Math.random() * 3) + 1;
+      const total = numCars + numBikes + numBuses;
+
+      vehicleData.innerHTML = `
+        <h3>Vehicle Data</h3>
+        <p>🚗 Cars: ${numCars}</p>
+        <p>🏍️ Bikes: ${numBikes}</p>
+        <p>🚌 Buses: ${numBuses}</p>
+        <p><strong>Total Vehicles: ${total}</strong></p>
+      `;
+    }
+
+    function updateSignals() {
+      for (let i = 0; i < 4; i++) {
+        const signal = document.getElementById(`signal${i+1}`);
+        const timer = document.getElementById(`timer${i+1}`);
+        const junction = document.getElementById(`j${i+1}`);
+
+        if (i === current) {
+          junction.classList.add("active");
+          signal.innerHTML = 'Signal: <span class="green">GREEN</span>';
+          generateVehicleData(i+1);
+          let time = timers[i];
+          timer.textContent = time;
+
+          const countdown = setInterval(() => {
+            time--;
+            timer.textContent = time;
+            if (time <= 0) {
+              clearInterval(countdown);
+              junction.classList.remove("active");
+              current = (current + 1) % 4;
+              updateSignals();
+            }
+          }, 1000);
+        } else {
+          junction.classList.remove("active");
+          signal.innerHTML = 'Signal: <span class="red">RED</span>';
+          timer.textContent = '00';
+        }
+      }
+    }
+
+    updateSignals();
+  </script>
+
+</body>
+</html>
